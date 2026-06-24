@@ -6,6 +6,7 @@ type EditorState = {
     prompt : string;
     history : string[];
     historyIndex: number;
+    isLoading : boolean;
     showHistory : boolean;
     setImage : (ImageData : string) => void;
     setPrompt : (prompt : string) => void;
@@ -13,12 +14,14 @@ type EditorState = {
     setHistory: (history: string[]) => void;
     toggleHistory : () => void; 
     setHistoryIndex: (index: number) => void;
+    setLoading : (val : boolean) => void;
     undo : () => void;
     redo : () => void;
 }
 export const useEditorStore = create<EditorState>()(devtools(
     (set,get) => ({
         image : null,
+        isLoading : false,
         prompt : "",
         history: [],
         historyIndex: 0,
@@ -59,8 +62,14 @@ export const useEditorStore = create<EditorState>()(devtools(
                 showHistory : !state.showHistory
             })
         },
+        setLoading : (val) => {
+            set({
+                isLoading : val
+            })
+        },
         generateEdit : async () => {
             const state = get();
+            set({ isLoading : true });
             const response = await fetch("/api/edit-image", {
                 method : 'POST',
                 headers : {
@@ -69,6 +78,7 @@ export const useEditorStore = create<EditorState>()(devtools(
                 body : JSON.stringify({imageBase64 : state.image, prompt : state.prompt})
             })
             if(!response.ok){
+                set({ isLoading : false });
                 console.error("Failed to generate edit", await response.text());
                 return;
             }
@@ -79,6 +89,7 @@ export const useEditorStore = create<EditorState>()(devtools(
                 image: data.result,
                 history: clonedHistory,
                 historyIndex: state.history.length,
+                isLoading : false
               }));
             console.log("Received response from server", data);
         },
