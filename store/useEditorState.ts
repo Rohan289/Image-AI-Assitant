@@ -6,10 +6,12 @@ type EditorState = {
     prompt : string;
     history : string[];
     historyIndex: number;
+    showHistory : boolean;
     setImage : (ImageData : string) => void;
     setPrompt : (prompt : string) => void;
     generateEdit : () => void;
     setHistory: (history: string[]) => void;
+    toggleHistory : () => void; 
     setHistoryIndex: (index: number) => void;
     undo : () => void;
     redo : () => void;
@@ -20,6 +22,7 @@ export const useEditorStore = create<EditorState>()(devtools(
         prompt : "",
         history: [],
         historyIndex: 0,
+        showHistory : false,
         setImage: (imageData: string) =>
             set(() => ({
               image: imageData,
@@ -47,6 +50,13 @@ export const useEditorStore = create<EditorState>()(devtools(
             set({
                 image : state.history[newIndex],
                 historyIndex: newIndex,
+            })
+        },
+        toggleHistory : () => {
+            const state = get();
+            if(state.history.length === 0) return;
+            set({
+                showHistory : !state.showHistory
             })
         },
         generateEdit : async () => {
